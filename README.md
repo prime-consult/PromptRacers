@@ -1,5 +1,7 @@
 # PromptRacers
 
+![PromptRacers key art: night highway race, tagline Build anything. Race everyone.](promptracers-key-art.jpg)
+
 Describe a car or motorcycle, then street-race friends on a shared night highway. Everyone joins with a room code from their own phone or laptop. Nobody signs in and nobody installs a game.
 
 The server owns the race. Browsers send steering, brake, and nitro. Positions, traffic hits, and the finish order come back from the server.

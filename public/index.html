@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080f" />
+  <title>PromptRacers</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%2307080f' width='32' height='32'/%3E%3Cpath fill='%23d6ff3c' d='M4 20h24l-3-6H10L7 8H4z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600&family=Barlow:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="/css/game.css" />
+</head>
+<body data-screen="garage">
+  <canvas id="view"></canvas>
+  <div id="boot">Opening the garage…</div>
+  <button id="mute" type="button">Sound on</button>
+  <button id="touch-toggle" type="button">Touch</button>
+
+  <section id="garage" class="sheet">
+    <div class="kicker">PromptRacers</div>
+    <h1>Build anything. Race everyone.</h1>
+    <p class="lede">Describe a car or motorcycle. Friends join with a room code from their own phone or laptop. Nobody signs in and nobody installs anything.</p>
+    <details class="rules" open>
+      <summary>Rules, on the screen</summary>
+      <ol>
+        <li>The car accelerates by itself. You steer, brake, and use nitro.</li>
+        <li>Traffic is slower than you. Hitting it cuts your speed and your integrity. About five solid hits wreck a normal car. Trucks take more. Motorcycles take less.</li>
+        <li>Brake to drop into a gap. Nitro is a short burst, then it recharges.</li>
+        <li>Street Race and Traffic Rush: first across the finish line wins. Drift points break a tie.</li>
+        <li>Survival lasts 75 seconds. The farthest car that is still in one piece wins.</li>
+        <li>Sit behind another player in the same lane for a slipstream.</li>
+        <li>Desktop: arrow keys or A/D to steer, Space to brake, Shift to nitro. Phone: the buttons along the bottom.</li>
+      </ol>
+    </details>
+
+    <label for="name">Driver name</label>
+    <input id="name" type="text" maxlength="16" autocomplete="nickname" placeholder="Your name" />
+
+    <label for="prompt">Describe the vehicle</label>
+    <textarea id="prompt" maxlength="240" placeholder="A black supercar with a V12 and lime underglow"></textarea>
+    <div class="chips" id="chips"></div>
+
+    <div class="row">
+      <button id="build" class="primary" type="button">Build car</button>
+      <button id="reroll" class="ghost" type="button">Reroll tuning</button>
+    </div>
+
+    <div id="spec" hidden>
+      <canvas id="plate" width="640" height="180"></canvas>
+      <p class="kicker">Prompt build</p>
+      <h2 id="spec-name"></h2>
+      <p id="spec-blurb" class="lede"></p>
+      <dl>
+        <div><dt>Vehicle</dt><dd id="spec-type"></dd></div>
+        <div><dt>Engine</dt><dd id="spec-engine"></dd></div>
+        <div><dt>Power</dt><dd id="spec-hp"></dd></div>
+        <div><dt>Top speed</dt><dd id="spec-top"></dd></div>
+        <div><dt>Acceleration</dt><dd id="spec-accel"></dd></div>
+        <div><dt>Handling</dt><dd id="spec-handle"></dd></div>
+        <div><dt>Weight</dt><dd id="spec-weight"></dd></div>
+        <div><dt>Integrity</dt><dd id="spec-armor"></dd></div>
+      </dl>
+      <p class="note">These numbers are the car you will actually drive. Nitro can go past the listed top speed for a moment. The garage reads your sentence on this device and builds the car. It does not upload the prompt.</p>
+      <div class="toggles">
+        <label><input id="wing" type="checkbox" /> Spoiler</label>
+        <label><input id="glow" type="checkbox" /> Underglow</label>
+        <label>Wheels
+          <select id="wheels">
+            <option value="alloy">Alloy</option>
+            <option value="neon">Neon</option>
+            <option value="deep">Deep dish</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <p id="invite" class="invite" hidden></p>
+    <label for="code">Room code</label>
+    <input id="code" type="text" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" />
+    <div class="row">
+      <button id="create" class="primary" type="button">Create room</button>
+      <button id="join" class="ghost" type="button">Join room</button>
+    </div>
+    <div class="row" id="save-row" hidden>
+      <button id="save-car" class="primary" type="button">Save car and return</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="sheet" hidden>
+    <div class="kicker">Room</div>
+    <div id="room-code" class="room-code">----</div>
+    <p id="host-line" class="lede"></p>
+    <div class="row">
+      <button id="copy-code" class="ghost" type="button">Copy code</button>
+      <button id="copy-link" class="ghost" type="button">Copy join link</button>
+    </div>
+    <div id="links" class="share"></div>
+    <div class="modes" id="modes"></div>
+    <label>Drivers</label>
+    <ul id="players" class="players"></ul>
+    <div class="row">
+      <button id="start" class="primary" type="button">Start race</button>
+      <button id="edit" class="ghost" type="button">Edit car</button>
+      <button id="leave" class="danger" type="button">Leave</button>
+    </div>
+  </section>
+
+  <section id="results" class="sheet" hidden>
+    <div class="kicker">Results</div>
+    <h1 id="result-title">Finish</h1>
+    <p id="result-sub" class="lede"></p>
+    <ol id="result-list" class="results-list"></ol>
+    <div class="row">
+      <button id="rematch" class="primary" type="button">Race again</button>
+      <button id="leave-2" class="danger" type="button">Leave</button>
+    </div>
+  </section>
+
+  <div id="hud" hidden>
+    <div id="topbar">
+      <div id="progress-block">
+        <div id="progress-label">0% progress</div>
+        <div id="progress-track"><div id="progress-fill"></div></div>
+      </div>
+      <div id="place">P1</div>
+      <div id="timer">0:00</div>
+    </div>
+    <ol id="board"></ol>
+    <div id="coach"></div>
+    <div id="callout"></div>
+    <div id="slip"></div>
+    <canvas id="radar" width="180" height="240"></canvas>
+    <canvas id="speedo" width="360" height="360"></canvas>
+    <div id="legend">← → steer · Space brake · Shift nitro</div>
+    <div id="vignette"></div>
+  </div>
+
+  <div id="touch">
+    <button id="btn-left" type="button">LEFT</button>
+    <button id="btn-brake" type="button">BRAKE</button>
+    <button id="btn-nitro" type="button">NITRO</button>
+    <button id="btn-right" type="button">RIGHT</button>
+  </div>
+  <div id="toast" role="status"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/vendor/three/three.min.js"></script>
+  <script src="/shared/race.js"></script>
+  <script src="/js/world.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

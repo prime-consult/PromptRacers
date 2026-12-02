@@ -1,10 +1,20 @@
+﻿
 # PromptRacers
 
 ![PromptRacers key art: night highway race, tagline Build anything. Race everyone.](promptracers-key-art.jpg)
 
+**Live demo:** [https://prompt-racers.vercel.app/](https://prompt-racers.vercel.app/)
+
 Describe a car or motorcycle, then street-race friends on a shared night highway. Everyone joins with a room code from their own phone or laptop. Nobody signs in and nobody installs a game.
 
 The server owns the race. Browsers send steering, brake, and nitro. Positions, traffic hits, and the finish order come back from the server.
+
+## Stack
+
+- **Runtime:** Node.js 18+
+- **Realtime:** WebSockets with a 20 Hz authoritative server tick
+- **Client:** Three.js night-highway scene in `public/`
+- **Shared rules:** prompt-to-vehicle interpreter + race logic in `shared/race.js`
 
 ## Run it
 
@@ -54,6 +64,20 @@ A gamepad left stick steers. Face buttons and triggers brake or fire nitro.
 
 Traffic is slower than you. A hit costs speed and integrity. About five solid hits wreck a normal car. Trucks take more. Motorcycles take less. Brake to drop into a gap. Nitro is a short burst, then it recharges. Sit behind another player in the same lane for a slipstream.
 
+## Architecture
+
+```text
+Browser (Three.js HUD + input)
+        |  WebSocket: steer / brake / nitro
+        v
+server.js  -- 20 Hz tick --> shared/race.js rules
+        |
+        v
+Broadcast positions, collisions, finish order
+```
+
+The garage reads the prompt on the device and builds a 3D car from that spec. It does not call an image model.
+
 ## Project layout
 
 | Path | Role |
@@ -63,4 +87,6 @@ Traffic is slower than you. A hit costs speed and integrity. About five solid hi
 | `public/` | Garage, HUD, and the Three.js night highway |
 | `scripts/sim.js` | Headless race check |
 
-The garage reads the prompt on the device and builds a 3D car from that spec. It does not call an image model.
+## License
+
+MIT — see [LICENSE](./LICENSE).
